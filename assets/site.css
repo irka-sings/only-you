@@ -733,6 +733,8 @@ button { font: inherit; color: inherit; }
 .prose figure[id] { scroll-margin-top: calc(var(--bar-h) + 24px); }
 .plaque h3 { scroll-margin-top: calc(var(--bar-h) + (100vh - var(--bar-h)) * .25 + 20px); }
 .plaque > h3 + .orn { margin-top: calc(var(--line) * .15); }
+/* концовка The End: над ней две строки, как в docx, — только на экране, в PDF остаётся одна (Irka, 2026-12-22) */
+@media screen { .prose > * + .plaque.end { margin-top: calc(var(--line) * 2); } }
 .orn { white-space: nowrap; letter-spacing: 0; user-select: none; }
 .el, .sep { user-select: none; }
 /* снежинка-эмодзи почти белая — в светлой теме тонкая синяя обводка */
