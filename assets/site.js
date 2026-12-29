@@ -31,9 +31,40 @@
     root.dataset.theme = t;
     store.set('oy-theme', t);
     paintTheme();
+    countEvent('theme-switch-to-' + t, t === 'light' ? 'Переключили на светлую' : 'Переключили на тёмную');
   });
   narrow.addEventListener('change', paintTheme);
   paintTheme();
+
+  /* ---------- Счётчик тем: события GoatCounter (Irka, 2026-12-29) ----------
+     Идут через тот же count.js, поэтому свои заходы (#toggle-goatcounter) не считаются.
+     Источник перехода не передаём, чтобы не искажать список источников. */
+  function countEvent(path, title) {
+    function send() {
+      if (window.goatcounter && window.goatcounter.count) {
+        window.goatcounter.count({ path: path, title: title, referrer: '', event: true });
+      }
+    }
+    if (window.goatcounter && window.goatcounter.count) { send(); return; }
+    var s = document.querySelector('script[data-goatcounter]');
+    if (s) s.addEventListener('load', send, { once: true });
+  }
+
+  // в какой теме открылась первая страница визита (один раз на вкладку, когда страница видна)
+  (function () {
+    try {
+      if (sessionStorage.getItem('oy-theme-counted')) return;
+    } catch (e) { return; }
+    function opened() {
+      if (document.visibilityState !== 'visible') return;
+      document.removeEventListener('visibilitychange', opened);
+      try { sessionStorage.setItem('oy-theme-counted', '1'); } catch (e) { return; }
+      var t = root.dataset.theme;
+      countEvent('theme-open-' + t, t === 'light' ? 'Открылось в светлой теме' : 'Открылось в тёмной теме');
+    }
+    document.addEventListener('visibilitychange', opened);
+    opened();
+  })();
 
   /* ---------- Плавающий переключатель темы (десктоп): виден, только когда верхний ушёл с экрана (Irka, 2026-11-18) ---------- */
   (function () {
